@@ -1,3 +1,44 @@
+## Pipeline architecture (as implemented)
+
+```mermaid
+flowchart TD
+    A[Web scraping<br/>NTES via Playwright]
+    B[Open govt data<br/>data.gov.in API]
+    C[RapidAPI<br/>very limited quota]
+    D[Airflow DAG<br/>daily scheduled ingestion]
+    E[OGD raw<br/>186k schedule records]
+    F[NTES raw<br/>scraped running status]
+    G[Foundry ingestion<br/>REST API upload]
+    H[Clean and merge<br/>PySpark, join on train+station]
+    I[Curated table<br/>railway_transform_data]
+    J[Analytics<br/>delay stats by station and train]
+    K[Dashboard<br/>Workshop - in progress]
+
+    A --> D
+    B --> D
+    C --> D
+    D --> E
+    D --> F
+    E --> G
+    F --> G
+    G --> H
+    H --> I
+    I --> J
+    I --> K
+
+    classDef source fill:#F0997B,stroke:#993C1D,color:#4A1B0C
+    classDef process fill:#EF9F27,stroke:#854F0B,color:#412402
+    classDef curated fill:#5DCAA5,stroke:#0F6E56,color:#04342C
+    classDef output fill:#AFA9EC,stroke:#534AB7,color:#26215C
+
+    class A,B,C source
+    class D,E,F,G,H process
+    class I curated
+    class J,K output
+```
+
+
+
 ## Data model
 
 ```mermaid
