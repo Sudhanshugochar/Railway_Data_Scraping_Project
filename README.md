@@ -1,63 +1,39 @@
-# Indian Railway Data Engineering Project
+# Indian Railway Data Engineering Pipeline
 
-This repository contains an end-to-end data pipeline for collecting Indian railway schedule and running-status data, transforming it into curated analytics tables, and preparing it for downstream ingestion and dashboarding.
+An end-to-end data engineering pipeline for Indian Railway data — combining
+bulk historical schedules, live web-scraped running status, and a
+third-party API, orchestrated with Apache Airflow and processed in
+Palantir Foundry.
 
-## Project goals
+## What this project does
 
-- Ingest railway schedules from the Open Government Data API
-- Scrape real-time status from NTES
-- Orchestrate the workflow with Airflow
-- Upload raw and transformed data to Foundry-compatible destinations
-- Produce delay insights by station and train
+- Ingests train schedule data from **data.gov.in** (186K+ historical records)
+- Scrapes **live station-by-station running status** from Indian Railways'
+  NTES system using Playwright (handles JS-rendered pages, retries,
+  checkpointing for resumable long-running jobs)
+- Enriches with live status via a **RapidAPI** integration (used sparingly
+  due to tight quota limits)
+- Orchestrates all ingestion with a **Dockerized Apache Airflow** pipeline,
+  scheduled daily
+- Automatically pushes raw data into **Palantir Foundry** via its REST API
+- Cleans, joins, and analyzes the data in Foundry using **PySpark
+  transforms**, surfacing real delay/reliability insights
 
-## Repository structure
-
-```text
-dags/                Airflow DAGs
-scripts/             Data ingestion and scraping utilities
-foundry_transforms/  Transform scripts for curated outputs
-data/raw/            Raw staging data for OGD, NTES, and API sources
-sql/                 SQL notes and schema-related assets
-```
-
-## Setup checklist
-
-1. Confirm your existing Airflow and Docker setup still runs correctly.
-   ```powershell
-   docker ps
-   docker compose up -d
-   ```
-
-2. Copy this project folder alongside your existing DAG projects, or place it in your preferred Airflow workspace.
-
-3. Create a local environment file.
-   ```powershell
-   copy .env.example .env
-   ```
-   Fill in the required API and token values for the services you plan to use.
-
-4. Install dependencies.
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
-
-5. Confirm access to any downstream systems such as Foundry before enabling uploads.
-
-## Pipeline architecture
+## Pipeline architecture (as implemented)
 
 ```mermaid
 flowchart TD
     A[Web scraping<br/>NTES via Playwright]
-    B[Open government data<br/>data.gov.in API]
-    C[RapidAPI<br/>limited quota]
+    B[Open govt data<br/>data.gov.in API]
+    C[RapidAPI<br/>very limited quota]
     D[Airflow DAG<br/>daily scheduled ingestion]
-    E[OGD raw<br/>schedule records]
-    F[NTES raw<br/>running status]
+    E[OGD raw<br/>186k schedule records]
+    F[NTES raw<br/>scraped running status]
     G[Foundry ingestion<br/>REST API upload]
     H[Clean and merge<br/>PySpark, join on train+station]
     I[Curated table<br/>railway_transform_data]
     J[Analytics<br/>delay stats by station and train]
-    K[Dashboard<br/>in progress]
+    K[Dashboard<br/>Workshop - in progress]
 
     A --> D
     B --> D
@@ -70,6 +46,16 @@ flowchart TD
     H --> I
     I --> J
     I --> K
+
+    classDef source fill:#F0997B,stroke:#993C1D,color:#4A1B0C
+    classDef process fill:#EF9F27,stroke:#854F0B,color:#412402
+    classDef curated fill:#5DCAA5,stroke:#0F6E56,color:#04342C
+    classDef output fill:#AFA9EC,stroke:#534AB7,color:#26215C
+
+    class A,B,C source
+    class D,E,F,G,H process
+    class I curated
+    class J,K output
 ```
 
 ## Data model
@@ -153,3 +139,92 @@ erDiagram
   }
 ```
 
+## Key findings
+
+Summary of insights from the delay analytics built on top of the cleaned
+OGD + NTES merged dataset (~3,349 station-stop observations across 36
+trains, scraped over 5 journey dates in July 2026).
+
+### 1. Train 10103/10104 (Mandovi Express) is chronically unreliable
+- Average arrival delay: **164.8 minutes** (10103) and **87.2 minutes** (10104)
+- On-time rate: only **~20%** across 84-88 observed stops
+- Worst single delay observed: **450 minutes** (7.5 hours)
+- Consistent across all 5 observed journey dates, not a one-off event
+
+### 2. Delays cluster geographically on the Konkan Railway route
+- The stations with the highest average delay — **Pernem (121.1 min),
+  Thivim (119.6 min), Sawantwadi Road (112.3 min), Karmali (111.7 min)** —
+  are all on the same coastal Konkan Railway corridor
+- Suggests a route-level or regional operational issue rather than delays
+  being randomly distributed across the network
+
+### 3. Reliability varies widely by train
+- Best-performing trains in the sample (Konark Express, Chalukya Express,
+  Coimbatore trains) show on-time rates of **40-54%**
+- Worst-performing trains (Mandovi Express, DR-SNSI Via DDC) show on-time
+  rates as low as **0-21%**
+- A ~2-3x spread in reliability, even within a small sample, indicates
+  real, structural differences rather than noise
+
+### Caveats
+- Sample size is modest (36 trains, 5 dates) — findings are indicative,
+  not statistically definitive
+- OGD schedule data is a **2017 snapshot**; ~25% of scraped live-status
+  rows had no matching OGD entry, likely due to trains renumbered or
+  discontinued since then
+- "Delay" is measured against NTES's own scheduled time, reflecting
+  real-time operational delay rather than long-term schedule drift
+
+## Tech stack
+
+Python · Apache Airflow · Docker · Playwright · Palantir Foundry (PySpark
+transforms, REST API) · Pandas · Parquet
+
+## Project structure
+
+```
+railway-de-project/
+├── dags/                  Airflow DAG (raw_ingestion_dag.py)
+├── scripts/                OGD downloader, NTES scraper, RapidAPI wrapper, Foundry upload
+├── foundry_transforms/     PySpark cleaning/merge/analytics transforms (see note below)
+├── data/raw/               Local Parquet staging before Foundry upload
+├── docker-compose.yaml     Airflow + Postgres, custom image with Playwright
+├── Dockerfile              Extends apache/airflow with project dependencies
+└── requirements.txt
+```
+
+### Foundry transforms
+
+The `foundry_transforms/` folder contains the PySpark transforms that ran
+inside Palantir Foundry's Code Repository (not part of the local Airflow
+pipeline). They depend on Foundry's `transforms.api` SDK and are included
+here for reference/review — they aren't meant to be run standalone outside
+a Foundry environment.
+
+## Data sources
+
+| Source | What it provides | Volume |
+|---|---|---|
+| [data.gov.in](https://data.gov.in) OGD API | Bulk historical train schedules (2017 snapshot) | 186,124 records |
+| NTES (`enquiry.indianrail.gov.in/mntes`) | Live station-by-station running status, scraped via Playwright | 3,361+ stop records |
+| RapidAPI (IRCTC1) | Live train status enrichment | Quota-limited, used sparingly |
+
+## Running the pipeline
+
+```powershell
+docker compose up airflow-init
+docker compose up -d
+```
+
+Then trigger `raw_ingestion_dag` from the Airflow UI at `localhost:8080`
+(login: `admin` / `admin`). The DAG fetches OGD schedules, scrapes NTES
+running status for a sample of trains, and pushes both into Foundry.
+
+## Status
+
+- ✅ Data ingestion (OGD, NTES, RapidAPI)
+- ✅ Airflow orchestration
+- ✅ Foundry ingestion
+- ✅ Cleaning and merging (PySpark)
+- ✅ Delay analytics
+- 🚧 Dashboard (Foundry Workshop) — in progress
