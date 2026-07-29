@@ -1,0 +1,7 @@
+requests
+beautifulsoup4
+pandas
+pyarrow
+python-dotenv
+playwright
+apache-airflow==2.9.3

@@ -1,0 +1,46 @@
+[2026-07-20T08:03:56.613+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-07-20T08:03:56.674+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: raw_ingestion_dag.scrape_ntes_status manual__2026-07-20T08:03:56.315441+00:00 [queued]>
+[2026-07-20T08:03:56.687+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: raw_ingestion_dag.scrape_ntes_status manual__2026-07-20T08:03:56.315441+00:00 [queued]>
+[2026-07-20T08:03:56.688+0000] {taskinstance.py:2306} INFO - Starting attempt 1 of 2
+[2026-07-20T08:03:56.704+0000] {taskinstance.py:2330} INFO - Executing <Task(BashOperator): scrape_ntes_status> on 2026-07-20 08:03:56.315441+00:00
+[2026-07-20T08:03:56.714+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'raw_ingestion_dag', 'scrape_ntes_status', 'manual__2026-07-20T08:03:56.315441+00:00', '--job-id', '83', '--raw', '--subdir', 'DAGS_FOLDER/raw_ingestion_dag.py', '--cfg-path', '/tmp/tmpa8n8wf6h']
+[2026-07-20T08:03:56.718+0000] {standard_task_runner.py:91} INFO - Job 83: Subtask scrape_ntes_status
+[2026-07-20T08:03:56.719+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=333) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-07-20T08:03:56.720+0000] {standard_task_runner.py:64} INFO - Started process 336 to run task
+[2026-07-20T08:03:56.777+0000] {task_command.py:426} INFO - Running <TaskInstance: raw_ingestion_dag.scrape_ntes_status manual__2026-07-20T08:03:56.315441+00:00 [running]> on host 8c7cdd137928
+[2026-07-20T08:03:56.878+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='sudhanshu' AIRFLOW_CTX_DAG_ID='raw_ingestion_dag' AIRFLOW_CTX_TASK_ID='scrape_ntes_status' AIRFLOW_CTX_EXECUTION_DATE='2026-07-20T08:03:56.315441+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-07-20T08:03:56.315441+00:00'
+[2026-07-20T08:03:56.880+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-07-20T08:03:56.897+0000] {subprocess.py:63} INFO - Tmp dir root location: /tmp
+[2026-07-20T08:03:56.899+0000] {subprocess.py:75} INFO - Running command: ['/usr/bin/bash', '-c', 'cd /opt/*** && python scripts/ntes_scraper.py --batch --pilot-size 50']
+[2026-07-20T08:03:56.911+0000] {subprocess.py:86} INFO - Output:
+[2026-07-20T08:04:02.299+0000] {subprocess.py:93} INFO - Resuming - 41 trains already scraped this run.
+[2026-07-20T08:04:02.300+0000] {subprocess.py:93} INFO - 9 trains left to scrape out of 50 total.
+[2026-07-20T08:04:02.301+0000] {subprocess.py:93} INFO - [1/9] Scraping train 11004...
+[2026-07-20T08:04:02.301+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.302+0000] {subprocess.py:93} INFO - Call log:
+[2026-07-20T08:04:02.302+0000] {subprocess.py:93} INFO -   - navigating to "https://enquiry.indianrail.gov.in/mntes/", waiting until "networkidle"
+[2026-07-20T08:04:02.303+0000] {subprocess.py:93} INFO - 
+[2026-07-20T08:04:02.303+0000] {subprocess.py:93} INFO - [2/9] Scraping train 11008...
+[2026-07-20T08:04:02.303+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.304+0000] {subprocess.py:93} INFO - [3/9] Scraping train 11015...
+[2026-07-20T08:04:02.304+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.304+0000] {subprocess.py:93} INFO - [4/9] Scraping train 11027...
+[2026-07-20T08:04:02.305+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.305+0000] {subprocess.py:93} INFO - [5/9] Scraping train 11029...
+[2026-07-20T08:04:02.306+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.306+0000] {subprocess.py:93} INFO - [6/9] Scraping train 11032...
+[2026-07-20T08:04:02.307+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.307+0000] {subprocess.py:93} INFO - [7/9] Scraping train 11036...
+[2026-07-20T08:04:02.307+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.308+0000] {subprocess.py:93} INFO - [8/9] Scraping train 11037...
+[2026-07-20T08:04:02.308+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.309+0000] {subprocess.py:93} INFO - [9/9] Scraping train 11044...
+[2026-07-20T08:04:02.309+0000] {subprocess.py:93} INFO -   failed with exception: Page.goto: Target page, context or browser has been closed
+[2026-07-20T08:04:02.309+0000] {subprocess.py:93} INFO - 
+[2026-07-20T08:04:02.310+0000] {subprocess.py:93} INFO - Batch complete. 3361 stop records saved to data/raw/scrape/2026-07-20/ntes_batch.parquet
+[2026-07-20T08:04:02.386+0000] {subprocess.py:97} INFO - Command exited with return code 0
+[2026-07-20T08:04:02.387+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-07-20T08:04:02.413+0000] {taskinstance.py:1206} INFO - Marking task as SUCCESS. dag_id=raw_ingestion_dag, task_id=scrape_ntes_status, run_id=manual__2026-07-20T08:03:56.315441+00:00, execution_date=20260720T080356, start_date=20260720T080356, end_date=20260720T080402
+[2026-07-20T08:04:02.437+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 0
+[2026-07-20T08:04:02.453+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-07-20T08:04:02.455+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

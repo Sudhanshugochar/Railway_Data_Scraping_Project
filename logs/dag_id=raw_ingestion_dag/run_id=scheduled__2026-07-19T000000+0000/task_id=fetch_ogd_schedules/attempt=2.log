@@ -1,0 +1,37 @@
+[2026-07-20T07:52:50.070+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-07-20T07:52:50.106+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: raw_ingestion_dag.fetch_ogd_schedules scheduled__2026-07-19T00:00:00+00:00 [queued]>
+[2026-07-20T07:52:50.114+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: raw_ingestion_dag.fetch_ogd_schedules scheduled__2026-07-19T00:00:00+00:00 [queued]>
+[2026-07-20T07:52:50.115+0000] {taskinstance.py:2306} INFO - Starting attempt 2 of 2
+[2026-07-20T07:52:50.130+0000] {taskinstance.py:2330} INFO - Executing <Task(BashOperator): fetch_ogd_schedules> on 2026-07-19 00:00:00+00:00
+[2026-07-20T07:52:50.139+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'raw_ingestion_dag', 'fetch_ogd_schedules', 'scheduled__2026-07-19T00:00:00+00:00', '--job-id', '75', '--raw', '--subdir', 'DAGS_FOLDER/raw_ingestion_dag.py', '--cfg-path', '/tmp/tmpv0cerxck']
+[2026-07-20T07:52:50.142+0000] {standard_task_runner.py:91} INFO - Job 75: Subtask fetch_ogd_schedules
+[2026-07-20T07:52:50.142+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=521) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-07-20T07:52:50.143+0000] {standard_task_runner.py:64} INFO - Started process 522 to run task
+[2026-07-20T07:52:50.201+0000] {task_command.py:426} INFO - Running <TaskInstance: raw_ingestion_dag.fetch_ogd_schedules scheduled__2026-07-19T00:00:00+00:00 [running]> on host 9e5e0bc1e744
+[2026-07-20T07:52:50.287+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='sudhanshu' AIRFLOW_CTX_DAG_ID='raw_ingestion_dag' AIRFLOW_CTX_TASK_ID='fetch_ogd_schedules' AIRFLOW_CTX_EXECUTION_DATE='2026-07-19T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='2' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-07-19T00:00:00+00:00'
+[2026-07-20T07:52:50.289+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-07-20T07:52:50.309+0000] {subprocess.py:63} INFO - Tmp dir root location: /tmp
+[2026-07-20T07:52:50.311+0000] {subprocess.py:75} INFO - Running command: ['/usr/bin/bash', '-c', 'cd /opt/*** && python scripts/download_ogd.py']
+[2026-07-20T07:52:50.324+0000] {subprocess.py:86} INFO - Output:
+[2026-07-20T07:52:51.471+0000] {subprocess.py:93} INFO - ERROR: OGD_API_KEY and OGD_RESOURCE_ID must be set in .env
+[2026-07-20T07:52:51.580+0000] {subprocess.py:97} INFO - Command exited with return code 1
+[2026-07-20T07:52:51.581+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-07-20T07:52:51.593+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/bash.py", line 243, in execute
+    raise AirflowException(
+airflow.exceptions.AirflowException: Bash command failed. The command returned a non-zero exit code 1.
+[2026-07-20T07:52:51.597+0000] {taskinstance.py:1206} INFO - Marking task as FAILED. dag_id=raw_ingestion_dag, task_id=fetch_ogd_schedules, run_id=scheduled__2026-07-19T00:00:00+00:00, execution_date=20260719T000000, start_date=20260720T075250, end_date=20260720T075251
+[2026-07-20T07:52:51.611+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 75 for task fetch_ogd_schedules (Bash command failed. The command returned a non-zero exit code 1.; 522)
+[2026-07-20T07:52:51.642+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 1
+[2026-07-20T07:52:51.659+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-07-20T07:52:51.662+0000] {local_task_job_runner.py:222} INFO - ::endgroup::
